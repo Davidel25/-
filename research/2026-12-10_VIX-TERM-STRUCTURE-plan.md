@@ -24,13 +24,14 @@ Live-availability baseline (user-supplied from an earlier check; **not** re-veri
 Implications: a live/forward term-structure signal cannot be point-in-time real-time with this stack (VX delayed, VIX3M/9D/6M frozen), so any forward use is limited to prior-close decisions. The IV level of ~145-149% on VIX options is a vol-of-vol quote, not comparable to SPX IV. UW is context only and never a research data source.
 
 Train coverage in the local DuckDB (counts and date ranges only):
-| Instrument | Status |
-|---|---|
-| VIX / VIX3M / VIX9D / VIX6M | **PENDING: audit not run** |
-| VX futures | **PENDING** |
-| SPXW term-structure proxy | **PENDING** |
-| VIX options | **PENDING** |
-Reason: the DuckDB (`D:/trading_research/db/market_data.duckdb`) and the `trading_research` repo (`b661bd3`) are not reachable from the cloud session where this was drafted (no machine attached, path absent). No numbers are asserted.
+| Instrument | First | Last | Sessions | Notes |
+|---|---|---|---|---|
+| VIX / VIX3M / VIX9D / VIX6M | n/a | n/a | 0 | absent: no VIX-like symbol in `download_log` or `underlying_1m` (Train) |
+| VX futures (M1..M4) | n/a | n/a | 0 | absent: no VX/VIX symbol or root in `option_quotes_1m` or `underlying_1m` (Train) |
+| SPXW term-structure proxy | 2022-04-18 | 2024-12-31 | 680 of 681 SPX sessions | at the 09:33 bar, 17 / 25 (median) / 31 distinct SPXW expiries within 45d (min / median / max per session); own-chain IV only, not a VIX substitute |
+| VIX options | n/a | n/a | 0 | absent: 0 rows with VIX/VX symbol or root in Train, so no bid/ask, OI or volume stats exist |
+Audit run 2026-12-10 on `D:/trading_research/db/market_data.duckdb`, `read_only=True`, predicate `trade_date BETWEEN '2022-04-18' AND '2024-12-31'`, counts and ranges only. SPX Train: 681 sessions, 09:30-16:00, 1-min bars, `download_log` all `done`.
+**Decision gate: VX and VIX-option quotes are missing on Train, so the study is NOT RUN. No substitution.**
 
 Coverage audit to run first (read-only, Train predicate), output = one coverage table, no P&L:
 1. Per instrument: first/last date, sessions with data, gaps, bar granularity, `ts_available` vs `ts_event` semantics.
