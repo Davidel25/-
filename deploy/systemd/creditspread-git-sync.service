@@ -1,0 +1,11 @@
+[Unit]
+Description=Fast-forward /opt/creditspread to origin/main and restart dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Unprivileged owner of /opt/creditspread; needs only the sudoers rule for restarting the dashboard.
+User=creditspread
+ExecStart=/opt/creditspread/deploy/git-sync.sh
+TimeoutStartSec=180
