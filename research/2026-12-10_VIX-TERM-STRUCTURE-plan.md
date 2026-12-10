@@ -10,13 +10,27 @@ Date: 2026-12-10 | Status: **DRAFT, un-frozen. No backtest run. No data read.** 
 - Rule 8: research code only. `MANUAL ENTRY ONLY — NOT TRANSMITTED`; no order wiring, no alert wiring, dashboard stays GET/HEAD-only.
 
 ## 1. Data availability (what is verified vs. open)
-| Source | Instrument | Status in this session |
+Live-availability baseline (user-supplied from an earlier check; **not** re-verified in this session, and it says nothing about Train history):
+| Source | Instrument | Baseline |
 |---|---|---|
-| IBKR | VIX / VIX3M / VIX9D / VIX6M spot indices | **Not verified here.** Prior notes (frozen / prior-close outside RTH) must be pasted from the original probe; not re-asserted |
-| IBKR | VX futures (delayed) | **Not verified here** |
-| IBKR | VIX options (SPX-style, European, cash-settled) | **Not verified here** |
-| Unusual Whales | VIX options, prior-session context | **Not verified here** |
-| Local DuckDB | VIX index / VX / VIX options on Train | **Not verified: DB not mounted in this container (`D:/` absent)** |
+| IBKR | VIX | last ~22.05, frozen/stale ~8 min |
+| IBKR | VIX3M | ~22.08 prior close (frozen) |
+| IBKR | VIX9D / VIX6M | prior close (frozen) |
+| IBKR | VX ladder | delayed ~10-14 min (no realtime CFE/index permission) |
+| IBKR | VIX options | bid/ask + midpoint IV ~145-149%; history depth beyond a small bar check unverified |
+| Unusual Whales | VIX spot/close | blocked/null |
+| Unusual Whales | VIX3M / VX | absent |
+| Unusual Whales | VIX options | prior-session IV term structure and day-state (`iv_rank` ~35.7), prior chain/tape: context only |
+Implications: a live/forward term-structure signal cannot be point-in-time real-time with this stack (VX delayed, VIX3M/9D/6M frozen), so any forward use is limited to prior-close decisions. The IV level of ~145-149% on VIX options is a vol-of-vol quote, not comparable to SPX IV. UW is context only and never a research data source.
+
+Train coverage in the local DuckDB (counts and date ranges only):
+| Instrument | Status |
+|---|---|
+| VIX / VIX3M / VIX9D / VIX6M | **PENDING: audit not run** |
+| VX futures | **PENDING** |
+| SPXW term-structure proxy | **PENDING** |
+| VIX options | **PENDING** |
+Reason: the DuckDB (`D:/trading_research/db/market_data.duckdb`) and the `trading_research` repo (`b661bd3`) are not reachable from the cloud session where this was drafted (no machine attached, path absent). No numbers are asserted.
 
 Coverage audit to run first (read-only, Train predicate), output = one coverage table, no P&L:
 1. Per instrument: first/last date, sessions with data, gaps, bar granularity, `ts_available` vs `ts_event` semantics.
