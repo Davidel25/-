@@ -91,7 +91,16 @@ def test_format_signal():
 
 
 def _rebuild(s):
-    d = {k: v for k, v in s.items() if k != "key"}
+    d = {k: v for k, v in s.items() if k not in ("key", "score")}
     d.update(spread_type=SpreadType(d["spread_type"]), expiry=date.fromisoformat(d["expiry"]),
              created_at=datetime.fromisoformat(d["created_at"]))
     return SpreadSignal(**d)
+
+
+def test_signals_carry_informational_score():
+    svc, _ = make_service()
+    asyncio.run(svc.run_once())
+    assert svc.state.signals
+    for s in svc.state.signals:
+        assert 1 <= s["score"]["total"] <= 100 and s["score"]["informational"] is True
+        assert s["score"]["components"]

@@ -66,6 +66,9 @@ class SpreadSignal:
     pop: float               # approx. probability of profit = 1 - |short delta|
     breakeven: float
     otm_pct: float           # distance of short strike from spot, fraction
+    short_iv: float | None = None         # quote IV of the short leg (informational, used by scoring only)
+    max_leg_spread_pct: float | None = None  # worst bid/ask width / mid across both legs
+    min_open_interest: int | None = None  # lower OI of the two legs
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
     @property

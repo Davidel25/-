@@ -89,6 +89,9 @@ def scan_spreads(
                     pop=round(1 - abs(short.delta), 4),
                     breakeven=round(k - credit if bull else k + credit, 2),
                     otm_pct=round(abs(spot - k) / spot, 4),
+                    short_iv=short.iv,
+                    max_leg_spread_pct=round(max(short.spread_pct, long.spread_pct), 4),
+                    min_open_interest=min(short.open_interest, long.open_interest),
                 ))
     signals.sort(key=lambda s: (s.roc, s.pop), reverse=True)
     return signals[: cfg.top_n_per_symbol]

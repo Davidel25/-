@@ -12,6 +12,7 @@ from src.config import Settings
 from src.data.market_data import MarketDataService
 from src.models import SpreadPosition, SpreadSignal
 from src.risk.manager import ExitAction, RiskManager, pair_legs
+from src.scoring import ScoreContext, score_signal
 from src.strategies.credit_spreads import ScannerConfig, scan_all
 
 log = logging.getLogger(__name__)
@@ -67,10 +68,10 @@ class ScanService:
                     else:
                         rejected += 1
             approved.sort(key=lambda s: s.roc, reverse=True)
-            self.state.signals = [s.to_dict() for s in approved]
+            self.state.signals = [self._with_score(s, positions) for s in approved]
             self.state.rejected = rejected
             for sig in approved:
-                await self.dispatcher.signal(sig)
+                await self.dispatcher.signal(sig, self._score(sig, positions))
             self.state.last_error = None
         except BrokerError as exc:
             self.state.last_error = str(exc)
@@ -79,6 +80,15 @@ class ScanService:
         finally:
             self.state.last_scan = datetime.now(UTC).isoformat()
             self.state.scans += 1
+
+    @staticmethod
+    def _score(sig: SpreadSignal, positions: list[SpreadPosition]):
+        """Informational score only: never used to filter, rank or alter a signal."""
+        return score_signal(sig, ScoreContext(overlap_count=sum(1 for p in positions if p.symbol == sig.symbol)))
+
+    @classmethod
+    def _with_score(cls, sig: SpreadSignal, positions: list[SpreadPosition]) -> dict:
+        return {**sig.to_dict(), "score": cls._score(sig, positions).to_dict()}
 
     async def check_positions(self) -> list[SpreadPosition]:
         positions = pair_legs(await self.broker.get_option_positions())

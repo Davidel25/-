@@ -10,7 +10,7 @@
  th:first-child,td:first-child{text-align:left} .wrap{overflow-x:auto}
 </style></head><body>
 <h1>Credit Spread Scanner</h1><div id="status"></div>
-<h2>Signals</h2><div class="wrap"><table id="signals"></table></div>
+<h2>Signals</h2><div style="font-size:12px;opacity:.7">Score 1-100 is informational (hover for breakdown). Manual entry only — NOT TRANSMITTED.</div><div class="wrap"><table id="signals"></table></div>
 <h2>Open positions</h2><div class="wrap"><table id="positions"></table></div>
 <script>
 const f=(v,d=2)=>typeof v==="number"?v.toFixed(d):v, pct=v=>(v*100).toFixed(0)+"%";
@@ -24,7 +24,7 @@ async function load(){
    `<span class="badge">${s.trading_mode}</span><span class="badge">last scan ${s.last_scan||"never"}</span>`+
    `<span class="badge">equity ${s.equity?"$"+f(s.equity,0):"n/a"}</span>`+(s.last_error?`<span class="badge bad">${s.last_error}</span>`:"");
   table(document.getElementById("signals"),[["Symbol",r=>r.symbol],["Type",r=>r.spread_type],["Expiry",r=>r.expiry],["DTE",r=>r.dte],
-   ["Strikes",r=>r.short_strike+"/"+r.long_strike],["Credit",r=>f(r.credit)],["Max risk",r=>"$"+f(r.max_loss,0)],["ROC",r=>pct(r.roc)],["|Δ|",r=>f(r.short_delta)],["POP",r=>pct(r.pop)]],sig);
+   ["Strikes",r=>r.short_strike+"/"+r.long_strike],["Credit",r=>f(r.credit)],["Max risk",r=>"$"+f(r.max_loss,0)],["ROC",r=>pct(r.roc)],["|Δ|",r=>f(r.short_delta)],["POP",r=>pct(r.pop)],["Score",r=>r.score?`<span class="badge" title="${r.score.components.map(c=>c.name+" "+(c.available?f(c.points,0)+"/"+f(c.max,0):"n/a")).concat(r.score.penalties.map(p=>p.name+" -"+p.points)).join(" | ")}">${r.score.total}/100</span>`:"n/a"]],sig);
   table(document.getElementById("positions"),[["Symbol",r=>r.symbol],["Type",r=>r.spread_type],["Expiry",r=>r.expiry],["Strikes",r=>r.short_strike+"/"+r.long_strike],
    ["Qty",r=>r.contracts],["P&L",r=>"$"+f(r.unrealized_pnl,0)],["% credit",r=>pct(r.profit_pct)],["Action",r=>r.action]],pos);
 }

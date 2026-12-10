@@ -45,11 +45,12 @@ class WebhookNotifier(Notifier):
         r.raise_for_status()
 
 
-def format_signal(s: SpreadSignal) -> str:
+def format_signal(s: SpreadSignal, score=None) -> str:
     name = "Bull Put" if s.spread_type.value == "BULL_PUT" else "Bear Call"
     return (f"{s.symbol} {name} {s.expiry:%d%b%y} {s.short_strike:g}/{s.long_strike:g} | "
             f"credit ${s.credit:.2f} | risk ${s.max_loss:.0f} | ROC {s.roc:.0%} | "
-            f"Δ {s.short_delta:.2f} | POP {s.pop:.0%} | BE {s.breakeven:g} | DTE {s.dte}")
+            f"Δ {s.short_delta:.2f} | POP {s.pop:.0%} | BE {s.breakeven:g} | DTE {s.dte}"
+            + (f" | ציון {score.total}/100 ({score.summary()}) | מידע בלבד, כניסה ידנית" if score else ""))
 
 
 class AlertDispatcher:
@@ -70,8 +71,8 @@ class AlertDispatcher:
                 log.error("notifier %s failed: %s", type(n).__name__, res)
         return True
 
-    async def signal(self, s: SpreadSignal) -> bool:
-        return await self.dispatch(f"sig:{s.key}", format_signal(s))
+    async def signal(self, s: SpreadSignal, score=None) -> bool:
+        return await self.dispatch(f"sig:{s.key}", format_signal(s, score))
 
 
 def build_notifiers(s: Settings) -> list[Notifier]:
